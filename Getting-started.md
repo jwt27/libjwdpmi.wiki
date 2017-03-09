@@ -7,6 +7,7 @@ Your program's main function is `int jwdpmi_main(std::deque<std::string>)`.
 int jwdpmi_main(std::deque<std::string> args)
 {
     std::cout << "Hello, World!\n";
-    for (auto& arg : args) std::cout << "Got a command line argument: " << arg << '\n';
+    for (auto& arg : args)
+        std::cout << "Got a command line argument: " << arg << '\n';
 }
 ```
