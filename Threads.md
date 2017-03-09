@@ -6,7 +6,7 @@ TODO
 ```
 jw::thread::task<void(std::string)> my_task { [](auto msg)
 {
-    for (auto c : hello)
+    for (auto c : msg)
     {
         std::cout << c;
         jw::thread::yield();
