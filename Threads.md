@@ -41,4 +41,8 @@ while (my_coroutine->try_await())
 ```
 
 ## Exceptions
-TODO
+When an uncaught exception occurs on a thread, it will be thrown from the first call to either `try_await()`, `await()`, or `abort(true)`. Exceptions are thrown in a `std::nested_exception`, together with a `jw::thread::thread_exception` to identify the throwing thread. You must call `std::rethrow_if_nested(e)` recursively to find the original exception.
+
+### Orphaned threads
+When you lose the `task` or `coroutine` object pointing to a thread, it is considered orphaned. By default, this will throw an `jw::thread::orphaned_thread` exception on the thread, in an attempt to abort it. To allow orphaning, set the flag `task->allow_orphan = true;`.  
+With no way to call `await()`, it is impossible to catch exceptions from an orphaned thread. When an uncaught exception does occur, it will be rethrown on the parent thread, without warning! This should be avoided, obviously.
