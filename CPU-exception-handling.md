@@ -7,7 +7,7 @@ There are two types of exception frames, `new_exception_frame` and `old_exceptio
 Your exception handler returns `true` when the exception was successfully dealt with. If you return `false`, the next exception handler will be called instead.
 
 ## Example
-This is a real-world example (from `scr/fpu.cpp`), which traps a General Protection fault to test if we can access the `CR0` register.
+This is a real-world example (from `src/fpu.cpp`), which traps a General Protection fault to test if we can access the `CR0` register.
 ```
 volatile bool cr0_allowed = true;
 bool cr0_access_known = false;
