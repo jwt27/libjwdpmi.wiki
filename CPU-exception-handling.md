@@ -5,3 +5,30 @@ Your exception handler function should be of the form `bool (jw::dpmi::exception
 There are two types of exception frames, `new_exception_frame` and `old_exception_frame`. These are passed by DPMI 1.0 and 0.9 hosts, respectively. When the second (`bool`) argument is true, it is the new type, and you can cast the first argument to a `new_exception_frame*`.
 
 Your exception handler returns `true` when the exception was successfully dealt with. If you return `false`, the next exception handler will be called instead.
+
+## Example
+This is a real-world example (from `scr/fpu.cpp`), which traps a General Protection fault to test if we can access the `CR0` register.
+```
+volatile bool cr0_allowed = true;
+bool cr0_access_known = false;
+bool test_cr0_access()
+{
+    if (!cr0_access_known)
+    {
+        dpmi::exception_handler exc { 0x0d, [](exception_frame* frame, bool) // Trap GP fault (exception 0D)
+        {
+            cr0_allowed = false; // Accessing CR0 caused a fault
+            frame->fault_address.offset += 3; // Skip over the offending instruction
+            return true;
+        } };
+
+        asm volatile(
+            "mov eax, cr0;" // Both instructions are 3 bytes long
+            "mov cr0, eax;"
+            :::"eax");
+
+        cr0_access_known = true;
+    }
+    return cr0_allowed;
+}
+```
