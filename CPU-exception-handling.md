@@ -1,4 +1,4 @@
-Handling CPU exceptions is somewhat similar to handling IRQs. You can use the `jw::dpmi::exception_handler` class, found in `<jw/dpmi/cpu_exception.h>`. The constructor takes an exception number and a function, which is your exception handling routine. As with IRQs, the handler is a `std::function`, which means specifying class member functions or lambdas is allowed.
+Handling CPU exceptions is somewhat similar to handling IRQs. You can use the `jw::dpmi::exception_handler` class, found in `<jw/dpmi/cpu_exception.h>`. The constructor takes an exception number and a function, which is your exception handling routine. As with IRQs, the handler is a `std::function`, which means you can also use class member functions or lambdas.
 
 Your exception handler function should be of the form `bool (jw::dpmi::exception_frame*, bool)`. The first argument is a pointer to an exception frame on the stack, which you may modify. The second argument specifies the type of the exception frame.
 
