@@ -9,7 +9,7 @@ Your exception handler returns `true` when the exception was successfully dealt 
 ## Example
 This is a real-world example (from `src/fpu.cpp`), which traps a General Protection fault to test if we can access the `CR0` register.
 ```
-volatile bool cr0_allowed = true; // volatile, since gcc normally assumes the value never changes
+volatile bool cr0_allowed = true; // volatile, since gcc can't tell if this value ever changes
 bool cr0_access_known = false;
 bool test_cr0_access()
 {
