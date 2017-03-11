@@ -30,5 +30,5 @@ jw::callback<void(jw::io::keyboard&, jw::io::key_state_pair)> kb_event {[](auto&
 keyb.key_changed += kb_event;   // subscribe to the keyboard's event
 keyb.auto_update(true);         // automatically launch a thread when new scancodes arrive
 
-while (true) thread::yield();   
+while (true) jw::thread::yield();   
 ```
