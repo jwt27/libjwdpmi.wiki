@@ -39,6 +39,10 @@ This is a variant on the `std::allocator` used by STL containers. It simply lock
 * `jw::dpmi::locked_pool_allocator`:  
 Another allocator, which allocates from a fixed-size locked memory pool. Using this enables you to read and write to STL containers from an interrupt handler.
 
+### How to tell if you're in an interrupt context
+Two functions are provided for this purpose, found in `<jw/dpmi/irq_check.h>`. The first is `jw::dpmi::in_irq_context()`, which returns `true` when an IRQ (or CPU exception) is currently being handled. The second is `jw::dpmi::throw_if_irq()`, which throws an exception in that case.  
+Note that these functions are only effective when using `jw::dpmi::irq_handler` and `jw::dpmi::exception_handler`, since they keep count of how many times they've been entered.
+
 ## Example
 ```
 class my_timer : jw::dpmi::class_lock<my_timer>
