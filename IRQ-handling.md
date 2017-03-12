@@ -22,9 +22,15 @@ no_reentry = 0b1000,
 no_interrupts = 0b10000
 ```
 
+## What IRQ handlers can't do
+There are some special precautions you need to take in interrupt code.  
+* **Don't call `int 0x21`**, or do anything that may involve calling it. This includes disk and console I/O. The DOS syscall is not re-entrant. The exception to this rule is when a serious error occurs. It's better to try and print a helpful message (and potentially crash), rather than crashing outright with no warning.
+* **Don't allocate any memory**. The allocation functions `malloc`/`new`/etc are not re-entrant either, and accessing uninitialized memory may cause page faults. Which brings us to the next point...
+* **Don't cause page faults**. Recovering from a page fault involves disk access, which is forbidden in interrupt context. 
+
 ## Example
 ```
-class my_timer
+class my_timer : jw::dpmi::class_lock<my_timer>
 {
     std::atomic<std::uint32_t> count { 0 };
     
