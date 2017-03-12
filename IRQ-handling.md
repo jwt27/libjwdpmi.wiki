@@ -29,7 +29,7 @@ There are some special precautions you need to take in interrupt code.
 * **Don't cause page faults**. Recovering from a page fault involves disk access, which is forbidden in interrupt context. The solution to this is to 'lock' any memory your IRQ handler may access, so that it can't be paged out.
 
 ### Locking memory
-jwdpmi provides several ways to lock memory. These are found in `<jw/dpmi/lock.h>` and `<jw/dpmi/alloc.h>`:
+All static code and data is automatically locked on entry, `main()` does this for you by passing an option to the djgpp runtime library. There are several ways to lock dynamically allocated and stack memory. These are found in `<jw/dpmi/lock.h>` and `<jw/dpmi/alloc.h>`:
 * `jw::dpmi::data_lock`:  
 The most basic lock. When all you have is a pointer and its size, this is your only option. You shouldn't need to use this, in most cases.
 * `jw::dpmi::class_lock`:  
