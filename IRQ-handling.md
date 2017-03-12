@@ -1,4 +1,4 @@
-To define an IRQ handler in your program, use `jw::dpmi::irq_handler`, found in `<jw/dpmi/irq.h>`. You can pass any function to the constructor, even class member functions or lambda functions. Your IRQ handler takes one argument, which is a `void()` function pointer. When your handler routine has decided it can handle this interrupt, call this pointer to acknowledge the IRQ. This is what enables IRQ sharing.
+To define an IRQ handler in your program, use `jw::dpmi::irq_handler`, found in `<jw/dpmi/irq.h>`. Since the interrupt handler is a `std::function`, you can pass any function to the constructor, even class member functions or lambda functions. Your IRQ handler takes one argument, which is a `void()` function pointer. When your handler routine has decided it can handle this interrupt, call this pointer to acknowledge the IRQ. This is what enables IRQ sharing.
 
 ## Flags
 The `irq_handler` constructor takes an optional `irq_config_flags` argument. Currently the following flags are defined:  
@@ -32,7 +32,7 @@ class my_timer
     {
         ++count;
         ack();
-    } };
+    }, jw::dpmi::irq_config_flags::always_call };
     
 public:
     my_timer()
