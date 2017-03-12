@@ -24,9 +24,20 @@ no_interrupts = 0b10000
 
 ## What IRQ handlers can't do
 There are some special precautions you need to take in interrupt code.  
-* **Don't call `int 0x21`**, or do anything that may involve calling it. This includes disk and console I/O. The DOS syscall is not re-entrant. The exception to this rule is when a serious error occurs. It's better to try and print a helpful message (and potentially crash), rather than crashing outright with no warning.
+* **Don't call DOS (`int 0x21`)**, or do anything that may involve calling it. This includes disk and console I/O. The DOS syscall is not re-entrant. The exception to this rule is when a serious error occurs. It's better to try and print a helpful message (and potentially crash), rather than crashing outright with no warning.
 * **Don't allocate any memory**. The allocation functions `malloc`/`new`/etc are not re-entrant either, and accessing uninitialized memory may cause page faults. Which brings us to the next point...
-* **Don't cause page faults**. Recovering from a page fault involves disk access, which is forbidden in interrupt context. 
+* **Don't cause page faults**. Recovering from a page fault involves disk access, which is forbidden in interrupt context. The solution to this is to 'lock' any memory your IRQ handler may access, so that it can't be paged out.
+
+### Locking memory
+jwdpmi provides several ways to lock memory. These are found in `<jw/dpmi/lock.h>` and `<jw/dpmi/alloc.h>`:
+* `jw::dpmi::data_lock`:  
+The most basic lock. When all you have is a pointer and its size, this is your only option. You shouldn't need to use this, in most cases.
+* `jw::dpmi::class_lock`:  
+Any `class` or `struct` that derives from this, with itself as template argument, is automatically locked wherever it is allocated.
+* `jw::dpmi::locking_allocator`:  
+This is a variant on the `std::allocator` used by STL containers. It simply locks any memory it allocates, making STL containers safe to read (but not write) from interrupt context.
+* `jw::dpmi::locked_pool_allocator`:  
+Another allocator, which allocates from a fixed-size locked memory pool. Using this enables you to read and write to STL containers from an interrupt handler.
 
 ## Example
 ```
