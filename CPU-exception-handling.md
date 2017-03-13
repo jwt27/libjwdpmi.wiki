@@ -6,6 +6,9 @@ There are two types of exception frames, `new_exception_frame` and `old_exceptio
 
 Your exception handler returns `true` when the exception was successfully dealt with. If you return `false`, the next exception handler will be called instead.
 
+## Precautions
+Exceptions are quite similar to IRQs, in terms of what you can and cannot do in an exception context. See the relevant section on the [[IRQ handling]] page for more information.
+
 ## Example
 This is a real-world example (from `src/fpu.cpp`), which traps a General Protection fault to test if we can access the `CR0` register.
 ```
