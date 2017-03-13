@@ -1,4 +1,4 @@
-jwdpmi needs to do some things on startup, so it overrides the `main()` function. (currently it doesn't do much but I have some things planned)
+jwdpmi needs to do some things on startup, so it overrides the `main()` function. (currently it doesn't do much but I have more planned)
 
 Your program's main function is `int jwdpmi_main(std::deque<std::string>)`.
 
@@ -7,6 +7,9 @@ The configuration file `jwdpmi_config.h` in the root directory allows you to cha
 ```
 $ cp jwdpmi_config_default.h jwdpmi_config.h  
 ```
+
+### Host compatibility
+jwdpmi is mostly tested to work with HDPMI32 and CWSDPMI. It should be compatible with most DPMI hosts, however.
 
 ## Example
 ```
