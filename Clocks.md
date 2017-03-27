@@ -6,7 +6,7 @@ The second argument of the setup function is a shift value, ranging from 1 to 15
 ```
 freq = 0x8000 >> (shift - 1)
 ```
-In practice, the maximum stable shift value is 3, providing a resolution of 1/8192 seconds.
+In practice, the maximum stable shift value is 3, providing a resolution of 122µs.
 After changing the IRQ frequency, `now()` may return inaccurate values (slightly in the past) for up to 1 second after calling the setup function.
 
 ## Programmable Interval Timer
@@ -19,6 +19,6 @@ freq = 1194375.0 / 1.001 / divisor
 Where the divisor may be a value between 1 and 32768, providing a resolution range from 27.5ms to 838ns.
 
 ## Time Stamp Counter
-The TSC is accessed from `jw::chrono::tsc`. This clock requires either the PIT or RTC IRQs to be enabled, so it has a reference to synchronize to. It provides the highest resolution of all clocks, being equivalent to the cpu frequency, but its accuracy varies. It calculates a moving average of the time interval between each interrupt to provide some stability. You can change the number of samples to average over, or the synchronization source, by calling `jw::chrono::chrono::setup_tsc(std::size_t num_samples, bool use_rtc = true)`.  
-Changing its synchronization source will invalidate all previous time points. The value returned by `now()` is undefined until the first synchronization interrupt occurs. The sample size can be adjusted on-the-fly with no ill effects.  
+The TSC is accessed from `jw::chrono::tsc`. This clock requires either the PIT or RTC IRQs to be enabled, so it has a reference to synchronize to. It provides the highest resolution of all clocks, being equivalent to the cpu frequency, but its accuracy varies. It calculates a moving average of the time interval between each interrupt to provide some stability. You can change the number of samples to average over, or the synchronization source, by calling `jw::chrono::chrono::setup_tsc(std::size_t num_samples, tsc_reference ref)`. A `tsc_reference` value of `none` will leave its reference unchanged. The preferred reference is ignored when only one clock IRQ is enabled.  
+Changing its synchronization source will invalidate all previous time points. The value returned by `now()` is undefined until at least two synchronization interrupts have occured. The sample size can be adjusted on-the-fly with no ill effects.  
 When disabled, this timer is an alias of `std::chrono::high_resolution_clock`.
