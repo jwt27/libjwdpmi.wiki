@@ -19,6 +19,6 @@ freq = 1194375.0 / 1.001 / divisor
 Where the divisor may be a value between 1 and 32768, providing a resolution range from 27.5ms to 838ns.
 
 ## Time Stamp Counter
-The TSC is accessed from `jw::chrono::tsc`. This clock requires either the PIT or RTC IRQs to be enabled, so it has a reference to synchronize to. It provides the highest resolution of all clocks, being equivalent to the cpu frequency, but its accuracy varies. It calculates a moving average of the time interval between each interrupt to provide some stability. You can change the number of samples to average by calling `jw::chrono::chrono::setup_tsc(std::size_t num_samples, bool use_rtc = true)`.  
+The TSC is accessed from `jw::chrono::tsc`. This clock requires either the PIT or RTC IRQs to be enabled, so it has a reference to synchronize to. It provides the highest resolution of all clocks, being equivalent to the cpu frequency, but its accuracy varies. It calculates a moving average of the time interval between each interrupt to provide some stability. You can change the number of samples to average over, or the synchronization source, by calling `jw::chrono::chrono::setup_tsc(std::size_t num_samples, bool use_rtc = true)`.  
 Changing its synchronization source will invalidate all previous time points. The value returned by `now()` is undefined until the first synchronization interrupt occurs. The sample size can be adjusted on-the-fly with no ill effects.  
 When disabled, this timer is an alias of `std::chrono::high_resolution_clock`.
