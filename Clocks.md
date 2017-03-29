@@ -22,3 +22,6 @@ Where the divisor may be a value between 1 and 32768, providing a resolution ran
 The TSC is accessed from `jw::chrono::tsc`. This clock requires either the PIT or RTC IRQs to be enabled, so it has a reference to synchronize to. It provides the highest resolution of all clocks, being equivalent to the cpu frequency, but its accuracy varies. It calculates a moving average of the time interval between each interrupt to provide some stability. You can change the number of samples to average over, or the synchronization source, by calling `jw::chrono::chrono::setup_tsc(std::size_t num_samples, tsc_reference ref)`. A `tsc_reference` value of `none` will leave its reference unchanged, and likewise, `num_samples == 0` will not change the sample count. The preferred reference is ignored when only one clock IRQ is enabled.  
 The value returned by `now()` is undefined until at least two synchronization interrupts have occured. The sample size can be adjusted on-the-fly with no ill effects.  
 When disabled, this timer is an alias of `std::chrono::high_resolution_clock`.
+
+## Using IRQs 0 and 8
+Once the PIT or RTC have been enabled, you are free to hook their IRQs too. Just make sure to pass `always_call` as config flag, or else your interrupt handler will be skipped.
