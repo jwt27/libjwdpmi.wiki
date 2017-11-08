@@ -1,6 +1,6 @@
-jwdpmi needs to do some things on startup, so it overrides the `main()` function. (currently it doesn't do much but I have more planned)
+jwdpmi has it's own `main()` function, as it needs to initialize some things at startup and catch certain exceptions. See `src/main.cpp` if you're curious.
 
-Your program's main function is `int jwdpmi_main(std::deque<std::string>)`.
+Your program's main function is `int jwdpmi_main(std::deque<std::string_view>)`.
 
 ### Configuration
 The configuration file `jwdpmi_config.h` in the root directory allows you to change some compile-time constants. If it doesn't exist:
@@ -13,10 +13,10 @@ jwdpmi is mostly tested to work with HDPMI32 and CWSDPMI. It should be compatibl
 
 ## Example
 ```
-int jwdpmi_main(std::deque<std::string> args)
+int jwdpmi_main(std::deque<std::string_view> args)
 {
     std::cout << "Hello, World!\n";
-    for (auto& arg : args)
+    for (const auto& arg : args)
         std::cout << "Got a command line argument: " << arg << '\n';
     return 0;
 }
