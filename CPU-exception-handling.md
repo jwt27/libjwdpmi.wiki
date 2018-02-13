@@ -14,6 +14,8 @@ Some things you definitely can't do in an exception handler include terminating,
 By default, jwdpmi will set up handlers for all exceptions, which throw C++ exceptions from the point where the exception occured. You can enable or disable this behaviour by changing a flag in `jwdpmi_config.h`. To use these 'non-call-exceptions', you must compile with the following flags: `-fnon-call-exceptions -fasynchronous-unwind-tables`.  
 The idea is nice in theory, but in practice these non-call exceptions are difficult to use, due to a bug in gcc. You may be able to catch these exceptions sometimes, but most of the time they will result in calling `std::terminate()`. Still this isn't much different from not using non-call exceptions at all.
 
+Side note: if you ever see these being thrown inside a library function marked as `noexcept`, please let me know by submitting a bug report.
+
 ## Example
 This is a real-world example (from `src/fpu.cpp`), which traps a General Protection fault to test if we can access the `CR0` register.
 ```
