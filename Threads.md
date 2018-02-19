@@ -4,7 +4,7 @@ There are two types of threads: Tasks and Coroutines. You can find these in `<jw
 TODO
 ### Example
 ```
-jw::thread::task<void(std::string)> my_task { [](auto msg)
+jw::thread::task my_task { [](auto msg)
 {
     for (auto c : msg)
     {
@@ -25,11 +25,12 @@ my_task->await();
 TODO
 ### Example
 ```
-jw::thread::coroutine<char()> my_coroutine { [](auto& self)
+auto my_coroutine = jw::thread::make_coroutine<char> { []()
 {
+    using namespace jw::thread;
     std::string hello { "Hello, World!" };
     for (auto c : hello)
-        self.yield(c);
+        coroutine_yield<char>(c);
 } };
 
 my_coroutine->start();
