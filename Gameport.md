@@ -1,6 +1,6 @@
 The game port is one of the few standardized methods to get analog input on the PC. The typical use is for joysticks and other game controllers, but with the circuitry being so simple, it's trivial to build custom contollers with up to 4 analog pots and 4 digital buttons.
 
-The gameport interface is located in header `<jw/io/gameport.h>`.
+The gameport interface is located in header `<jw/io/gameport.h>` and consists of a single templated class: `jw::io::gameport<Clock>`.
 
 ## Timing
 
@@ -39,12 +39,52 @@ Since the best option depends on the user's hardware configuration, you may want
 
 To determine the timing values and polling strategy to use, you will need to write a calibration routine.
 
-First, enable one of the timer interrupts by calling `jw::chrono::setup::setup_pit()` or `jw::chrono::setup::setup_rtc()` (see [[Clocks]]). Then create a `jw::io::gameport` object using the `busy_loop` strategy. Leave the `calibration` values at their defaults for now, and make sure to disable any axes that are not present.
+First, enable one of the timer interrupts by calling `jw::chrono::setup::setup_pit()` or `jw::chrono::setup::setup_rtc()` (see [[Clocks]]). When using the (default and recommended) `chrono::tsc` clock for timing, make sure this clock is fully stabilized, by ensuring there is some delay between its initialization and your calibration routine.
+
+Then create a `jw::io::gameport` object using the `busy_loop` strategy. Leave the `calibration` values at their defaults for now, and make sure to disable any axes that are not present.
 
 Next, ask the user to move their controller around in full circles (or squares). While doing this, call `get_raw()` to poll the game port and return the raw time intervals. Record the minimum and maximum values for each axis.
 
-Tell the user to press a button when done. By now, the `tsc` clock will have stabilized, and you can call `jw::chrono::tsc::to_duration()` to convert the raw recorded values to a real-time interval. Using those values, you can determine a possible interrupt rate, and reconfigure the timer with another call to `setup_pit()` or `setup_rtc()`. Alternatively, you can skip this step and simply use the `thread` or `busy_loop` strategy.
+Tell the user to press a button when done. Using the duration values you recorded, you can determine a possible interrupt rate, and reconfigure the timer with another call to `setup_pit()` or `setup_rtc()`. Alternatively, you can skip this step and simply use the `thread` or `busy_loop` strategy.
 
 Now, destroy the temporary `gameport` object, then recreate it with the `poll_strategy` of your choice. For the `calibration` values, use the minimum and maximum raw timestamp values you recorded earlier.
 
 And you're done! From here on you can call `get()` to return normalized floating point values for each axis.
+
+### Example
+```
+using namespace jw;
+using namespace std::chrono_literals;
+chrono::setup::setup_pit(true, 0x1000);
+chrono::setup::setup_tsc(10000);
+
+std::cout << "synchronizing timer...\n";
+thread::yield_for(2s);
+
+io::gameport<>::config gameport_cfg { };
+gameport_cfg.enable.x1 = false;
+gameport_cfg.enable.y1 = false;
+
+std::cout << "calibrate joystick, press fire when done.\n";
+{
+    io::gameport<> joystick { gameport_cfg };
+    std::swap(gameport_cfg.calibration.x0_max, gameport_cfg.calibration.x0_min);
+    std::swap(gameport_cfg.calibration.y0_max, gameport_cfg.calibration.y0_min);
+    while (true)
+    {
+        auto raw = joystick.get_raw();
+        gameport_cfg.calibration.x0_min = std::min(gameport_cfg.calibration.x0_min, raw.x0);
+        gameport_cfg.calibration.y0_min = std::min(gameport_cfg.calibration.y0_min, raw.y0);
+        gameport_cfg.calibration.x0_max = std::max(gameport_cfg.calibration.x0_max, raw.x0);
+        gameport_cfg.calibration.y0_max = std::max(gameport_cfg.calibration.y0_max, raw.y0);
+
+        auto [a0, b0, a1, b1] = joystick.buttons();
+        if (a0 or b0 or a1 or b1) break;
+    }
+}
+
+gameport_cfg.strategy = io::gameport<>::poll_strategy::thread;
+io::gameport<> joystick { gameport_cfg };
+
+/* ... */
+```
