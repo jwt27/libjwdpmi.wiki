@@ -16,6 +16,10 @@ The auto-update mode is enabled by calling `auto_update(true)` on the keyboard c
 The `keyboard` class takes exclusive control over the keyboard, so `std::cin` will no longer receive any characters. To use it again, you must redirect `std::cin` to a streambuf tied to the keyboard class. Calling `keyboard.redirect_cin()` does this for you.  
 Note that redirection requires auto-update mode to work, so calling `redirect_cin()` will implicitly enable it.
 
+### Exceptions
+Since there is only one physical keyboard, you may only create one instance of the `keyboard` class. Creating a second instance will throw `std::runtime_error`.  
+Exceptions thrown from event handlers are rethrown from `update()`. When auto-update mode is enabled, these exceptions are rethrown on the main thread.
+
 ## Example
 ```
 using namespace jw;
@@ -28,13 +32,14 @@ callback kb_event { [&keyb](key_state_pair k)
         std::cout << "You pressed ";
     else
         std::cout << "You released ";
-        
     std::cout << k.first.name();
-    std::cout << " (ascii: " << k.first.to_ascii(keyb) << ")\n";
+    if (char c = k.first.to_ascii(keyb))
+        std::cout << " (ascii: " << c << ")";
+    std::cout << std::endl;
     return true;
 }};
 keyb.key_changed += kb_event;   // subscribe to the keyboard's event
 keyb.auto_update(true);         // automatically launch a thread when new scancodes arrive
 
-while (not keyb[key::esc]) jw::thread::yield();
+while (not keyb[key::esc]) thread::yield();
 ```
