@@ -1,8 +1,9 @@
-To define an IRQ handler in your program, use `jw::dpmi::irq_handler`, found in `<jw/dpmi/irq.h>`. Since the interrupt handler is a `std::function`, you can pass any function to the constructor, even class member functions or lambda functions. Your IRQ handler takes one argument, which is a `void()` function pointer. When your handler routine has decided it can handle this interrupt, call this pointer to acknowledge the IRQ. This is what enables IRQ sharing.
+To define an IRQ handler in your program, use `jw::dpmi::irq_handler`, found in `<jw/dpmi/irq.h>`. Since the interrupt handler is a `std::function`, you can pass any function to the constructor, including class member functions or lambda functions.  
+When your handler routine has decided it can handle this interrupt, call `jw::dpmi::irq_handler::acknowledge()` to acknowledge the IRQ.
 
 ## Flags
 The `irq_handler` constructor takes an optional `irq_config_flags` argument. Currently the following flags are defined:  
-```
+```cpp
 // Always call this handler, even if the interrupt has already been acknowledged by a previous handler in the chain.
 always_call = 0b1,
 
@@ -25,7 +26,7 @@ no_interrupts = 0b10000
 ## What IRQ handlers can't do
 There are some special precautions you need to take in interrupt code.  
 * **Don't call DOS (`int 0x21`)**, or do anything that may involve calling it. This includes disk and console I/O. The DOS syscall is not re-entrant. The exception to this rule is when a serious error occurs. It's better to try and print a helpful message (and potentially crash), rather than crashing outright with no warning.
-* **Don't allocate any memory**. The allocation functions `malloc`/`new`/etc are not re-entrant either, and accessing uninitialized memory may cause page faults. Which brings us to the next point...
+* **Don't allocate any memory**. The allocation functions `malloc` is not re-entrant either, and accessing uninitialized memory may cause page faults. `new`, however, is safe to use.
 * **Don't cause page faults**. Recovering from a page fault involves disk access, which is forbidden in interrupt context. The solution to this is to 'lock' any memory your IRQ handler may access, so that it can't be paged out.
 
 ### Locking memory
@@ -38,13 +39,14 @@ Any `class` or `struct` that derives from this, with itself as template argument
 This is a variant on the `std::allocator` used by STL containers. It simply locks any memory it allocates, making STL containers safe to read (but not write) from interrupt context.
 * `jw::dpmi::locked_pool_allocator`:  
 Another allocator, which allocates from a fixed-size locked memory pool. Using this enables you to read and write to STL containers from an interrupt handler.
+* `operator new`: This is now safe to use, to a certain extent. It allocates from a pre-allocated memory pool when in interrupt context. The pool size is dictated by `jw::config::interrupt_initial_memory_pool`.
 
 ### How to tell if you're in an interrupt context
 Two functions are provided for this purpose, found in `<jw/dpmi/irq_check.h>`. The first is `jw::dpmi::in_irq_context()`, which returns `true` when an IRQ (or CPU exception) is currently being handled. The second is `jw::dpmi::throw_if_irq()`, which throws an exception in that case.  
 Note that these functions are only effective when using `jw::dpmi::irq_handler` and `jw::dpmi::exception_handler`, since they keep count of how many times they've been entered.
 
 ## Example
-```
+```cpp
 class my_timer : jw::dpmi::class_lock<my_timer>
 {
     std::atomic<std::uint32_t> count { 0 };
