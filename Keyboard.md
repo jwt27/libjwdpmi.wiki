@@ -33,7 +33,8 @@ callback kb_event { [&keyb](key k, key_state s)
     else
         std::cout << "You released ";
     std::cout << k.name();
-    if (char c = k.to_ascii(keyb))
+    char c = k.to_ascii(keyb);
+    if (c >= 0x20)
         std::cout << " (ascii: " << c << ")";
     std::cout << std::endl;
     return true;
