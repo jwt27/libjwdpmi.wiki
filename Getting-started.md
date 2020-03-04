@@ -1,6 +1,6 @@
 jwdpmi has it's own `main()` function, as it needs to initialize some things at startup and catch certain exceptions. See `src/main.cpp` if you're curious.
 
-Your program's main function is `int jwdpmi_main(std::deque<std::string_view>)`. In order to build, the following compiler flags are required: 
+Your program's main function is `int jwdpmi_main(const std::vector<std::string_view>&)`. In order to build, the following compiler flags are required: 
 
     -std=gnu++2a
     -fconcepts
@@ -18,7 +18,7 @@ jwdpmi is mostly tested to work with HDPMI32 and CWSDPMI. It should be compatibl
 
 ## Example
 ```c++
-int jwdpmi_main(std::deque<std::string_view> args)
+int jwdpmi_main(const std::vector<std::string_view>& args)
 {
     std::cout << "Hello, World!\n";
     for (auto&& arg : args)
