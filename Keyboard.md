@@ -6,7 +6,7 @@ Keys that don't have a definition in the `key` class can still be used, but they
 There are also a number of 'virtual' keys. These don't directly map to a physical key on your keyboard, but are used to keep track of the lock and modifier key states.
 
 ### Events
-The keyboard offers a `key_changed` event which you can subscribe to. This involves creating a callback of the type `jw::callback<bool(jw::io::key_state_pair)>`. To subscribe or unsubscribe, use the `+=` or `-=` operators on the event with your callback function. The event is fired once for each key that changes state, including virtual keys.
+The keyboard offers a `key_changed` event which you can subscribe to. This involves creating a callback of the type `jw::callback<bool(jw::io::key, jw::io::key_state)>`. To subscribe or unsubscribe, use the `+=` or `-=` operators on the event with your callback function. The event is fired once for each key that changes state, including virtual keys.
 
 ### Auto-update mode
 By default, you must call the `update()` function on the keyboard periodically to check for changed keys and fire the appropriate events. This is mostly useful when processing I/O at fixed intervals, eg. for each displayed frame.  
@@ -21,19 +21,19 @@ Since there is only one physical keyboard, you may only create one instance of t
 Exceptions thrown from event handlers are rethrown from `update()`. When auto-update mode is enabled, these exceptions are rethrown on the main thread.
 
 ## Example
-```
+```cpp
 using namespace jw;
 using namespace jw::io;
 
 keyboard keyb { };
-callback kb_event { [&keyb](key_state_pair k)
+callback kb_event { [&keyb](key k, key_state s)
 {
-    if (k.second.is_down())
+    if (s.is_down())
         std::cout << "You pressed ";
     else
         std::cout << "You released ";
-    std::cout << k.first.name();
-    if (char c = k.first.to_ascii(keyb))
+    std::cout << k.name();
+    if (char c = k.to_ascii(keyb))
         std::cout << " (ascii: " << c << ")";
     std::cout << std::endl;
     return true;
@@ -41,5 +41,5 @@ callback kb_event { [&keyb](key_state_pair k)
 keyb.key_changed += kb_event;   // subscribe to the keyboard's event
 keyb.auto_update(true);         // automatically launch a thread when new scancodes arrive
 
-while (not keyb[key::esc]) thread::yield();
+thread::yield_while([&] { return not keyb[key::esc] });
 ```
