@@ -47,15 +47,17 @@ Note that these functions are only effective when using `jw::dpmi::irq_handler` 
 
 ## Example
 ```cpp
-class my_timer : jw::dpmi::class_lock<my_timer>
+namespace dpmi = jw::dpmi;
+
+class my_timer : dpmi::class_lock<my_timer>
 {
     std::atomic<std::uint32_t> count { 0 };
     
-    jw::dpmi::irq_handler irq { [this](auto* ack)
+    dpmi::irq_handler irq { [this]()
     {
         ++count;
-        ack();
-    }, jw::dpmi::irq_config_flags::always_call };
+        dpmi::irq_handler::acknowledge()
+    }, dpmi::irq_config_flags::always_call };
     
 public:
     my_timer()
