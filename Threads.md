@@ -43,6 +43,9 @@ Contains the following functions to switch to other threads:
 Additionally, alias functions `sleep_...()` are provided.  These simply call
 the equivalent `yield_...()`.  Use whichever you prefer.
 
+Note that the interrupt flag is 'thread-local', that is, calling any yield
+function will re-enable interrupts if they were previously disabled.
+
 #### `void invoke_next(...)`
 Registers the given function to be called on the next active thread.
 
