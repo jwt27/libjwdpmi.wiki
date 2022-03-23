@@ -37,6 +37,8 @@ Side note: if you ever see these being thrown inside a library function marked a
 ## Example
 The following example traps a General Protection fault to test if we can access the `CR0` register.
 ```c++
+namespace dpmi = jw::dpmi;
+
 bool test_cr0_access()
 {
     static bool cr0_allowed = true;
@@ -44,7 +46,8 @@ bool test_cr0_access()
     if (not cr0_access_known)
     {
         // Trap GP fault (exception 0D)
-        dpmi::exception_handler exc { 0x0d, [](dpmi::exception_info& info)
+        dpmi::exception_handler exc { dpmi::exception_num::general_protection_fault,
+        [](dpmi::exception_info& info)
         {
             cr0_allowed = false;                   // Accessing CR0 caused a fault
             info.frame->fault_address.offset += 3; // Skip over the offending instruction
