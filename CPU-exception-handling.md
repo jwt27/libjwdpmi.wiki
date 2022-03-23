@@ -5,7 +5,7 @@ The function signature of your exception handler should be
 bool (const jw::dpmi::exception_info&)
 ```
 This `exception_info` struct contains pointers to the cpu registers and
-exception frame, and a `bool` that determines which type of exception frame has
+exception frame, and a `bool` that specifies which type of exception frame has
 been received.
 
 There are two types of exception frames, `dpmi10_exception_frame` and
